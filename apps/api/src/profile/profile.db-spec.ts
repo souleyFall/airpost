@@ -9,6 +9,7 @@ import { PasswordService } from '../auth/password.service';
 import { parseEnv } from '../config/env';
 import { PrismaService } from '../prisma/prisma.service';
 import { exampleProfile } from './profile.fixture';
+import { SUMMARY_MAX_CHARS } from './profile.schema';
 
 // Profil contre un vrai PostgreSQL, avec la vraie chaîne de sécurité (session, CSRF).
 describe('Profil (e2e, base réelle)', () => {
@@ -81,6 +82,22 @@ describe('Profil (e2e, base réelle)', () => {
 
     expect(saved.body).toEqual(exampleProfile());
     expect(read.body).toEqual(exampleProfile());
+  });
+
+  it('garde un résumé long (4000 caractères) et refuse 4001 avec un message clair', async () => {
+    const alice = await connect('alice');
+    const long = exampleProfile();
+    long.summary = 'x'.repeat(SUMMARY_MAX_CHARS);
+
+    await put(alice, long).expect(200);
+    const read = await http.get('/profile').set('Cookie', alice.cookie).expect(200);
+    expect((read.body as { summary: string }).summary).toHaveLength(SUMMARY_MAX_CHARS);
+
+    const tooLong = exampleProfile();
+    tooLong.summary = 'x'.repeat(SUMMARY_MAX_CHARS + 1);
+    const res = await put(alice, tooLong).expect(400);
+    expect(JSON.stringify(res.body)).toContain('summary');
+    expect(JSON.stringify(res.body)).toContain(`${SUMMARY_MAX_CHARS} caractères au plus`);
   });
 
   it('remplace le profil entier à chaque écriture (PUT idempotent, une seule ligne)', async () => {

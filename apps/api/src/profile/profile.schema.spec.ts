@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exampleProfile } from './profile.fixture';
-import { profileSchema } from './profile.schema';
+import { SUMMARY_MAX_CHARS, profileSchema } from './profile.schema';
 
 describe('profileSchema', () => {
   it('accepte un profil complet', () => {
@@ -107,11 +107,26 @@ describe('profileSchema', () => {
     expect(profileSchema.safeParse(education).success).toBe(true);
   });
 
-  it('borne la taille des textes et des listes (le profil part vers un modèle de langage)', () => {
-    const tooLong = exampleProfile();
-    tooLong.summary = 'x'.repeat(1001);
-    expect(profileSchema.safeParse(tooLong).success).toBe(false);
+  it('accepte un résumé de 1500 caractères et refuse au-delà de 4000, avec un message clair', () => {
+    const medium = exampleProfile();
+    medium.summary = 'x'.repeat(1_500);
+    expect(profileSchema.safeParse(medium).success).toBe(true);
 
+    const atLimit = exampleProfile();
+    atLimit.summary = 'x'.repeat(SUMMARY_MAX_CHARS);
+    expect(profileSchema.safeParse(atLimit).success).toBe(true);
+
+    const tooLong = exampleProfile();
+    tooLong.summary = 'x'.repeat(SUMMARY_MAX_CHARS + 1);
+    const result = profileSchema.safeParse(tooLong);
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      path: ['summary'],
+      message: `${SUMMARY_MAX_CHARS} caractères au plus`,
+    });
+  });
+
+  it('borne la taille des textes et des listes (le profil part vers un modèle de langage)', () => {
     const tooMany = exampleProfile();
     tooMany.experiences = Array.from({ length: 21 }, () => exampleProfile().experiences[0]);
     expect(profileSchema.safeParse(tooMany).success).toBe(false);

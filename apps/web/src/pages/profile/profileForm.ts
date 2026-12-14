@@ -3,6 +3,13 @@
  * La validation de fond reste celle de l'API (apps/api/src/profile/profile.schema.ts) : l'interface
  * affiche ses messages. Ici on ne fait que nettoyer (espaces, champs facultatifs vides omis).
  */
+/**
+ * Taille maximale du résumé, en caractères. Elle doit rester égale à SUMMARY_MAX_CHARS du schéma de l'API
+ * (apps/api/src/profile/profile.schema.ts) : sans paquet partagé pour le profil (D19), les deux valeurs sont
+ * écrites séparément et la même limite est vérifiée des deux côtés par les tests.
+ */
+export const SUMMARY_MAX_CHARS = 4_000;
+
 export const RHYTHMS = [
   { id: '1S_1S', label: '1 semaine / 1 semaine' },
   { id: '2J_3J', label: '2 jours / 3 jours' },

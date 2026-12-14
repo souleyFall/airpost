@@ -62,3 +62,9 @@
 ## 2026-11-10 : alertes Indeed (Gmail)
 
 - Source Indeed : voir D32 et les risques R46 à R48. Après fusion : `docker compose build migrate`, `docker compose run --rm migrate`, `docker compose up -d --build`. Aucune clé à ajouter : la source utilise l'autorisation Gmail existante. Écrit à partir d'un vrai message d'alerte (anonymisé dans les tests). LinkedIn et Welcome to the Jungle : pas encore de message d'alerte avec des offres, donc pas de lecteur.
+
+## 2026-12-14 : résumé du profil porté à 4000 caractères
+
+- Le résumé du profil passe de 1000 à 4000 caractères, de bout en bout : schéma Zod de l'API (source de vérité), compteur et attribut `maxLength` de l'écran Profil, message d'erreur « 4000 caractères au plus ». Voir D49.
+- Aucune migration : le profil est une colonne JSON, sans longueur de varchar. Le prompt envoyé à Gemini n'était pas concerné (le résumé n'y est pas tronqué, aucune mention de 1000).
+- Tests ajoutés ou adaptés : schéma (1500 et 4000 acceptés, 4001 refusé avec le message), base réelle (4000 enregistré et relu, 4001 refusé), interface (compteur, `maxLength`, envoi d'un résumé de 1500 caractères).

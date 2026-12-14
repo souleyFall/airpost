@@ -10,6 +10,12 @@ import { z } from 'zod';
  * - Minimisation : ni adresse complète ni date de naissance. La ville et le code postal suffisent
  *   pour estimer un trajet ; le géocodage se fait plus tard, à partir du code postal.
  */
+/**
+ * Taille maximale du résumé, en caractères. C'est le contexte principal du modèle qui rédige les lettres :
+ * 4000 laisse la place aux projets récents. L'interface affiche la même valeur (apps/web/src/pages/profile).
+ */
+export const SUMMARY_MAX_CHARS = 4_000;
+
 const text = (max: number) => z.string().trim().min(1).max(max);
 const shortList = (max: number, itemMax = 60) => z.array(text(itemMax)).max(max);
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'format AAAA-MM attendu');
@@ -95,7 +101,7 @@ const search = z.strictObject({
 export const profileSchema = z.strictObject({
   identity,
   headline: text(160),
-  summary: z.string().trim().max(1000),
+  summary: z.string().trim().max(SUMMARY_MAX_CHARS, `${SUMMARY_MAX_CHARS} caractères au plus`),
   education: z.array(education).max(10),
   experiences: z.array(experience).max(20),
   skills,

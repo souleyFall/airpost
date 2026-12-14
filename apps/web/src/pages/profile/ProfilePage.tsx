@@ -6,6 +6,7 @@ import {
   type ProfileForm,
   CONTRACTS,
   RHYTHMS,
+  SUMMARY_MAX_CHARS,
   emptyForm,
   toForm,
   toPayload,
@@ -218,12 +219,12 @@ export function ProfilePage() {
         <Field
           id="summary"
           label="Résumé"
-          hint={`${form.summary.length} / 1000 caractères. Formation, projets : tout ce que les lettres peuvent citer.`}
+          hint={`${form.summary.length} / ${SUMMARY_MAX_CHARS} caractères. Formation, projets : tout ce que les lettres peuvent citer.`}
         >
           <textarea
             id="summary"
             rows={6}
-            maxLength={1000}
+            maxLength={SUMMARY_MAX_CHARS}
             className="field !h-auto py-2 !text-sm"
             value={form.summary}
             onChange={(e) => set('summary', e.target.value)}

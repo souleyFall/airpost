@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../../App';
 import { setCsrfToken } from '../../api/client';
 import { AuthProvider } from '../../auth/AuthProvider';
-import type { Profile } from './profileForm';
+import { type Profile, SUMMARY_MAX_CHARS } from './profileForm';
 
 const profile: Profile = {
   identity: {
@@ -108,6 +108,28 @@ describe('écran Profil', () => {
     const put = calls.find((c) => c.method === 'PUT');
     expect((put?.body as Profile).identity.city).toBe('Élancourt');
     expect((put?.body as Profile).identity).not.toHaveProperty('email');
+  });
+
+  it('affiche le compteur et la limite de 4000 caractères du résumé, et accepte 1500 caractères', async () => {
+    const calls = fakeApi({ existing: true });
+    const user = userEvent.setup();
+    renderApp();
+    const summary = await screen.findByLabelText('Résumé');
+    expect(SUMMARY_MAX_CHARS).toBe(4000);
+    expect(summary).toHaveAttribute('maxLength', String(SUMMARY_MAX_CHARS));
+    expect(screen.getByText(/\/ 4000 caractères/)).toBeInTheDocument();
+
+    const long = 'x'.repeat(1_500);
+    await user.clear(summary);
+    await user.click(summary);
+    await user.paste(long);
+    expect(summary).toHaveValue(long);
+    expect(screen.getByText(/1500 \/ 4000 caractères/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Enregistrer le profil' }));
+    await screen.findByText(/Profil enregistré/);
+    const put = calls.find((c) => c.method === 'PUT');
+    expect((put?.body as Profile).summary).toHaveLength(1_500);
   });
 
   it('affiche les champs refusés par l’API, sans perdre la saisie', async () => {
