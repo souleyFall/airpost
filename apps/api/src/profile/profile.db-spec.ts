@@ -84,7 +84,7 @@ describe('Profil (e2e, base réelle)', () => {
     expect(read.body).toEqual(exampleProfile());
   });
 
-  it('garde un résumé long (4000 caractères) et refuse 4001 avec un message clair', async () => {
+  it('garde un résumé long (15000 caractères) et refuse 15001 avec un message clair', async () => {
     const alice = await connect('alice');
     const long = exampleProfile();
     long.summary = 'x'.repeat(SUMMARY_MAX_CHARS);

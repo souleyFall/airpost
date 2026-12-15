@@ -8,7 +8,7 @@
  * (apps/api/src/profile/profile.schema.ts) : sans paquet partagé pour le profil (D19), les deux valeurs sont
  * écrites séparément et la même limite est vérifiée des deux côtés par les tests.
  */
-export const SUMMARY_MAX_CHARS = 4_000;
+export const SUMMARY_MAX_CHARS = 15_000;
 
 export const RHYTHMS = [
   { id: '1S_1S', label: '1 semaine / 1 semaine' },

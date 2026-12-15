@@ -426,3 +426,12 @@ En développement, le `.env` est chargé par `process.loadEnvFile` (natif dans N
 - **Aucune migration** : le profil est stocké en une colonne JSON (`Profile.data`), sans longueur de varchar ni contrainte de contrôle en base. Rien à migrer sur une base vide ou existante.
 - **Ce qui borne encore la taille** : le corps JSON d'Express (limite par défaut de 100 ko, jamais modifiée) reste très au-dessus d'un profil complet à 4000 caractères ; le résumé n'est pas tronqué avant d'être envoyé à Gemini (`profileForPrompt` l'envoie en entier), ce qui augmente seulement les jetons d'entrée. Aucune fenêtre de contexte du modèle n'est fixée dans le code : pas de conflit constaté, mais non mesuré sur un vrai appel.
 - **Tests** : côté schéma, 1500 caractères acceptés, 4000 acceptés, 4001 refusés avec le message et le chemin `summary` ; côté base réelle, un résumé de 4000 caractères enregistré puis relu, 4001 refusé (400) ; côté interface, compteur « n / 4000 », attribut `maxLength`, saisie de 1500 caractères envoyée à l'API.
+
+### D50 : résumé du profil porté de 4000 à 15000 caractères
+
+- **Besoin** : le profil professionnel complet (identité, recherche, formation, expériences, projets, compétences, langues, consignes de lettre) fait 11 332 caractères, au-delà des 4000 de D49.
+- **Valeur : 15000**, toujours une seule constante par application : `SUMMARY_MAX_CHARS` dans `apps/api/src/profile/profile.schema.ts` (vérité) et dans `apps/web/src/pages/profile/profileForm.ts` (compteur et `maxLength`). Même règle que D49 : les deux valeurs restent égales, vérifiées par les tests.
+- **Marge** : environ 3700 caractères au-dessus du texte actuel. La limite reste une borne : dépasser donne toujours un 400 avec « 15000 caractères au plus ».
+- **Ce qui borne encore la taille** : le corps JSON d'Express (100 ko) reste très au-dessus d'un profil à 15000 caractères. Le résumé part en entier dans le prompt Gemini (environ 4 000 jetons en plus au maximum) ; non mesuré sur un vrai appel.
+- **Aucune migration** : le profil est stocké en colonne JSON (`Profile.data`).
+- **Tests** : schéma (12 000 acceptés, 15 000 acceptés, 15 001 refusés), base réelle (15 000 enregistrés puis relus, 15 001 refusés), interface (compteur « n / 15000 », `maxLength`, saisie de 12 000 caractères envoyée à l'API).

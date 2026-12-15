@@ -12,9 +12,10 @@ import { z } from 'zod';
  */
 /**
  * Taille maximale du résumé, en caractères. C'est le contexte principal du modèle qui rédige les lettres :
- * 4000 laisse la place aux projets récents. L'interface affiche la même valeur (apps/web/src/pages/profile).
+ * 15000 laisse la place à un profil professionnel complet (identité, expériences, projets, compétences).
+ * L'interface affiche la même valeur (apps/web/src/pages/profile).
  */
-export const SUMMARY_MAX_CHARS = 4_000;
+export const SUMMARY_MAX_CHARS = 15_000;
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const shortList = (max: number, itemMax = 60) => z.array(text(itemMax)).max(max);

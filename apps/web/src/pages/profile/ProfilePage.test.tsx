@@ -110,26 +110,26 @@ describe('écran Profil', () => {
     expect((put?.body as Profile).identity).not.toHaveProperty('email');
   });
 
-  it('affiche le compteur et la limite de 4000 caractères du résumé, et accepte 1500 caractères', async () => {
+  it('affiche le compteur et la limite de 15000 caractères du résumé, et accepte 12000 caractères', async () => {
     const calls = fakeApi({ existing: true });
     const user = userEvent.setup();
     renderApp();
     const summary = await screen.findByLabelText('Résumé');
-    expect(SUMMARY_MAX_CHARS).toBe(4000);
+    expect(SUMMARY_MAX_CHARS).toBe(15000);
     expect(summary).toHaveAttribute('maxLength', String(SUMMARY_MAX_CHARS));
-    expect(screen.getByText(/\/ 4000 caractères/)).toBeInTheDocument();
+    expect(screen.getByText(/\/ 15000 caractères/)).toBeInTheDocument();
 
-    const long = 'x'.repeat(1_500);
+    const long = 'x'.repeat(12_000);
     await user.clear(summary);
     await user.click(summary);
     await user.paste(long);
     expect(summary).toHaveValue(long);
-    expect(screen.getByText(/1500 \/ 4000 caractères/)).toBeInTheDocument();
+    expect(screen.getByText(/12000 \/ 15000 caractères/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Enregistrer le profil' }));
     await screen.findByText(/Profil enregistré/);
     const put = calls.find((c) => c.method === 'PUT');
-    expect((put?.body as Profile).summary).toHaveLength(1_500);
+    expect((put?.body as Profile).summary).toHaveLength(12_000);
   });
 
   it('affiche les champs refusés par l’API, sans perdre la saisie', async () => {

@@ -63,6 +63,11 @@
 
 - Source Indeed : voir D32 et les risques R46 à R48. Après fusion : `docker compose build migrate`, `docker compose run --rm migrate`, `docker compose up -d --build`. Aucune clé à ajouter : la source utilise l'autorisation Gmail existante. Écrit à partir d'un vrai message d'alerte (anonymisé dans les tests). LinkedIn et Welcome to the Jungle : pas encore de message d'alerte avec des offres, donc pas de lecteur.
 
+## 2026-12-15 : résumé du profil porté à 15000 caractères
+
+- Le profil professionnel complet de Souleymane Fall fait 11 332 caractères, au-delà des 4000 de D49. La limite passe à 15000 : `SUMMARY_MAX_CHARS` côté API et côté interface, message « 15000 caractères au plus ». Voir D50.
+- Tests adaptés : 12 000 et 15 000 caractères acceptés, 15 001 refusés, côté schéma, base réelle et interface.
+
 ## 2026-12-14 : résumé du profil porté à 4000 caractères
 
 - Le résumé du profil passe de 1000 à 4000 caractères, de bout en bout : schéma Zod de l'API (source de vérité), compteur et attribut `maxLength` de l'écran Profil, message d'erreur « 4000 caractères au plus ». Voir D49.

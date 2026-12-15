@@ -107,9 +107,9 @@ describe('profileSchema', () => {
     expect(profileSchema.safeParse(education).success).toBe(true);
   });
 
-  it('accepte un résumé de 1500 caractères et refuse au-delà de 4000, avec un message clair', () => {
+  it('accepte un résumé de 12000 caractères et refuse au-delà de 15000, avec un message clair', () => {
     const medium = exampleProfile();
-    medium.summary = 'x'.repeat(1_500);
+    medium.summary = 'x'.repeat(12_000);
     expect(profileSchema.safeParse(medium).success).toBe(true);
 
     const atLimit = exampleProfile();
